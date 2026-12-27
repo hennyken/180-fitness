@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a17"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="180 Fitness">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>180 — My Fitness Journey</title>
+<style>
+:root{--bg:#0d1512;--panel:#17231e;--panel2:#203029;--text:#f2f7f3;--muted:#a8b8ae;--green:#7be0a2;--line:#304238;--red:#ffb4a9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(84px + env(safe-area-inset-bottom));}
+header{padding:18px 2px 12px;display:flex;justify-content:space-between;align-items:center}h1{font-size:25px;margin:0}h2{font-size:19px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px}.green{color:var(--green)}
+nav{position:fixed;bottom:0;left:0;right:0;padding:9px 7px calc(9px + env(safe-area-inset-bottom));background:#111c17;border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:5}
+nav button{background:none;color:var(--muted);border:0;font-size:11px;padding:5px 8px}nav button.active{color:var(--green)}nav span{display:block;font-size:20px;margin-bottom:3px}
+.page{display:none}.page.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{font-size:25px;font-weight:750;margin:5px 0}.bar{height:9px;background:var(--panel2);border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green);width:0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn,button.primary{background:var(--green);color:#102017;border:0;border-radius:11px;padding:11px 14px;font-weight:700}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}input,select{background:#101a15;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;font:inherit}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}ul{padding-left:20px;line-height:1.65}.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.tag{font-size:11px;background:var(--panel2);padding:4px 8px;border-radius:20px;color:var(--green)}.check{display:flex;align-items:center;gap:10px;padding:9px 0}.check input{width:19px;height:19px;accent-color:var(--green)}.small{font-size:12px;color:var(--muted)}.notice{background:#2a2a1b;border:1px solid #665e32;color:#f2e7a9;padding:12px;border-radius:12px;font-size:13px;line-height:1.45}
+</style>
+</head>
+<body>
+<header><div><div class="muted">YOUR FITNESS JOURNEY</div><h1>180 <span class="green">↗</span></h1></div><span class="tag">285 → 180 lb</span></header>
+<main>
+<section id="home" class="page active">
+ <div class="card"><div class="row"><div><div class="muted">CURRENT WEIGHT</div><div class="metric" id="currentWeight">285 lb</div><div class="small">Goal: 180 lb</div></div><div style="text-align:right"><div class="muted">LOST SO FAR</div><div class="metric green" id="lost">0 lb</div><div class="small" id="remaining">105 lb to go</div></div></div><div class="bar" style="margin-top:14px"><i id="weightBar"></i></div><div class="small" style="margin-top:7px" id="progressText">0% of your weight-loss goal</div></div>
+ <div class="grid"><div class="card"><div class="muted">CALORIE TARGET</div><div class="metric">2,200</div><div class="small">kcal / day</div></div><div class="card"><div class="muted">PROTEIN TARGET</div><div class="metric">170g</div><div class="small">per day</div></div></div>
+ <div class="card"><h2>Today's nutrition</h2><div class="formrow"><div><label>Calories eaten</label><input id="calIn" type="number" min="0" placeholder="0"></div><div><label>Protein eaten (g)</label><input id="proIn" type="number" min="0" placeholder="0"></div></div><div class="row" style="margin:12px 0 6px"><span class="small">Calories</span><b id="calText">0 / 2,200</b></div><div class="bar"><i id="calBar"></i></div><div class="row" style="margin:12px 0 6px"><span class="small">Protein</span><b id="proText">0 / 170g</b></div><div class="bar"><i id="proBar"></i></div><button class="btn" style="margin-top:13px;width:100%" onclick="saveNutrition()">Save today's nutrition</button></div>
+ <div class="card"><h2>Today's habits</h2><div id="habits"></div></div>
+ <div class="card"><h2>Next workout</h2><div class="row"><div><b id="nextWorkout">Full Body A</b><div class="small">45–60 minutes · Beginner progression</div></div><button class="btn secondary" onclick="show('workouts')">View</button></div></div>
+</section>
+<section id="weight" class="page">
+ <h2>Weight tracker</h2><div class="card"><div class="formrow"><div><label>Weight (lb)</label><input id="weightInput" type="number" step=".1" placeholder="e.g. 283.5"></div><div><label>Date</label><input id="weightDate" type="date"></div></div><button class="btn" style="width:100%;margin-top:12px" onclick="addWeight()">Log weigh-in</button></div>
+ <div class="card"><h3>Progress history</h3><div id="weightHistory" class="small">No weigh-ins yet.</div></div>
+ <div class="notice">Weigh under similar conditions, ideally in the morning after using the bathroom. Compare weekly averages rather than reacting to one day's change.</div>
+</section>
+<section id="meals" class="page">
+ <h2>7-day meal plan</h2><p class="muted">Use portions and food labels to stay near 2,200 kcal and 170g protein. Swap similar foods as needed.</p><div id="mealDays"></div>
+ <div class="card"><h2>Grocery checklist</h2><div id="groceries"></div></div>
+</section>
+<section id="workouts" class="page">
+ <h2>4-week gym plan</h2><p class="muted">Three full-body strength days, two cardio days, one active recovery day and one rest day.</p>
+ <div class="card"><h3>Weekly schedule</h3><div class="item">Monday — Full Body A</div><div class="item">Tuesday — Cardio 20–25 min</div><div class="item">Wednesday — Full Body B</div><div class="item">Thursday — Active recovery / walk</div><div class="item">Friday — Full Body A</div><div class="item">Saturday — Cardio 25–35 min</div><div class="item">Sunday — Rest / meal prep</div></div>
+ <div class="card"><h3>Full Body A</h3><div id="workA"></div></div><div class="card"><h3>Full Body B</h3><div id="workB"></div></div>
+ <div class="card"><h3>Four-week progression</h3><div class="item">Week 1: 2 sets, learn technique; cardio 15–20 min</div><div class="item">Week 2: 2 sets; cardio 20–25 min</div><div class="item">Week 3: 2–3 sets if recovering well; cardio 25–30 min</div><div class="item">Week 4: Up to 3 sets; cardio 25–35 min</div><p class="small">Choose a weight that leaves 2–3 good reps in reserve. Stop if you feel pain, dizziness, chest discomfort or unusual shortness of breath.</p></div>
+ <div class="card"><h3>Log a workout</h3><label>Workout completed</label><select id="workSelect"><option>Full Body A</option><option>Full Body B</option><option>Cardio</option><option>Active recovery</option></select><label>Notes / weights used</label><input id="workNotes" placeholder="e.g. leg press 80 lb, 2 × 12"><button class="btn" style="width:100%;margin-top:12px" onclick="logWorkout()">Save workout</button><div id="workHistory" class="small" style="margin-top:10px"></div></div>
+</section>
+<section id="progress" class="page">
+ <h2>Progress & settings</h2><div class="card"><h3>Your profile</h3><div class="item row"><span>Age / height</span><b>30 / 5'10"</b></div><div class="item row"><span>Starting weight</span><b>285 lb</b></div><div class="item row"><span>Goal weight</span><b>180 lb</b></div><div class="item row"><span>Daily calorie target</span><b>2,200 kcal</b></div><div class="item row"><span>Daily protein target</span><b>170g</b></div></div>
+ <div class="card"><h3>Activity targets</h3><div class="item row"><span>Steps (initial target)</span><b>4,000–5,000</b></div><div class="item row"><span>Sleep</span><b>7–9 hours</b></div><div class="item row"><span>Strength</span><b>3 sessions/week</b></div></div>
+ <div class="card"><h3>Data backup</h3><p class="small">Your entries are stored on this device/browser. Export a backup regularly, especially before clearing website data or changing phones.</p><button class="btn" style="width:100%" onclick="exportData()">Export my data</button><label>Restore from backup</label><input type="file" id="restoreFile" accept="application/json" onchange="importData(event)"></div>
+ <div class="notice">This app is a personal tracker, not medical care. Your calorie and exercise targets are starting estimates. Consider a clinician check-in before beginning a substantial weight-loss and exercise program.</div>
+</section>
+</main>
+<nav><button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Today</button><button data-page="weight" onclick="show('weight')"><span>⚖</span>Weight</button><button data-page="meals" onclick="show('meals')"><span>🥗</span>Meals</button><button data-page="workouts" onclick="show('workouts')"><span>🏋</span>Gym</button><button data-page="progress" onclick="show('progress')"><span>▥</span>Progress</button></nav>
+<script>
+const KEY='fitness180_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"weights":[],"nutrition":{},"habits":{},"groceries":[],"workouts":[]}');
+const meals=[
+['Monday','Breakfast: 2 eggs, egg whites, whole-wheat toast and berries.','Lunch: grilled chicken, rice and broccoli.','Dinner: salmon, sweet potato and asparagus.','Snacks: Greek yogurt, banana and protein shake.'],
+['Tuesday','Breakfast: Greek yogurt, oats, blueberries and protein.','Lunch: turkey rice bowl with black beans and vegetables.','Dinner: lean sirloin, potatoes and green beans.','Snacks: apple, almonds and cottage cheese.'],
+['Wednesday','Breakfast: eggs, toast, fruit and Greek yogurt.','Lunch: chicken burrito bowl with rice, beans and salsa.','Dinner: lean beef, roasted potatoes and broccoli.','Snacks: protein shake, banana and Greek yogurt.'],
+['Thursday','Breakfast: protein oatmeal, banana and peanut butter.','Lunch: tuna sandwich, Greek yogurt and fruit.','Dinner: chicken, rice and mixed vegetables.','Snacks: cottage cheese, berries and almonds.'],
+['Friday','Breakfast: eggs, egg whites, oatmeal and fruit.','Lunch: steak rice bowl with peppers and onions.','Dinner: salmon, potatoes and broccoli.','Snacks: Greek yogurt, berries and protein shake.'],
+['Saturday','Breakfast: Greek yogurt, oats, banana and protein.','Lunch: chicken rice bowl with avocado and vegetables.','Dinner: turkey burger, whole-wheat bun, potatoes and salad.','Snacks: cottage cheese, fruit and almonds.'],
+['Sunday','Breakfast: eggs, toast and Greek yogurt.','Lunch: chicken wrap with vegetables and fruit.','Dinner: lean beef stir-fry with rice and vegetables.','Snacks: protein shake, banana and Greek yogurt.']];
+const grocery=['Chicken breast','Lean ground turkey','Lean ground beef / sirloin','Eggs and egg whites','Nonfat Greek yogurt','Cottage cheese','Whey protein (optional)','Rice','Oats','Whole-wheat bread / wraps','Potatoes / sweet potatoes','Black beans','Tuna','Salmon','Frozen vegetables','Broccoli / green beans','Bananas / apples / berries','Almonds / peanut butter','Olive oil / salsa / seasonings'];
+const A=['Leg press — 2 × 12','Machine chest press — 2 × 12','Lat pulldown — 2 × 12','Seated leg curl — 2 × 12','Seated cable row — 2 × 12','Plank — 2 × 20–30 sec'];
+const B=['Goblet squat — 2 × 10','Machine shoulder press — 2 × 12','Assisted pull-up — 2 × 10','Leg extension — 2 × 12','Dumbbell Romanian deadlift — 2 × 10','Cable crunch — 2 × 12'];
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));}
+function render(){
+let latest=data.weights.length?data.weights[data.weights.length-1].value:285, lost=Math.max(0,285-latest), pct=Math.max(0,Math.min(100,lost/105*100));
+document.getElementById('currentWeight').textContent=latest+' lb';document.getElementById('lost').textContent=lost.toFixed(1)+' lb';document.getElementById('remaining').textContent=Math.max(0,latest-180).toFixed(1)+' lb to go';document.getElementById('weightBar').style.width=pct+'%';document.getElementById('progressText').textContent=pct.toFixed(1)+'% of your weight-loss goal';
+let today=new Date().toISOString().slice(0,10), n=data.nutrition[today]||{};document.getElementById('calIn').value=n.cal||'';document.getElementById('proIn').value=n.pro||'';updateBars(n.cal||0,n.pro||0);
+let habits=['Log meals','Reach protein target','Complete planned movement','Meet step target','Drink water','Get 7–9 hours sleep'];document.getElementById('habits').innerHTML=habits.map((h,i)=>`<label class="check"><input type="checkbox" ${((data.habits[today]||[]).includes(i))?'checked':''} onchange="toggleHabit(${i},this.checked)">${h}</label>`).join('');
+document.getElementById('weightHistory').innerHTML=data.weights.slice().reverse().map(x=>`<div class="item row"><span>${x.date}</span><b>${x.value} lb</b></div>`).join('')||'No weigh-ins yet.';
+document.getElementById('mealDays').innerHTML=meals.map(m=>`<details class="card"><summary><b>${m[0]}</b></summary>${m.slice(1).map(x=>`<div class="item">${x}</div>`).join('')}</details>`).join('');
+document.getElementById('groceries').innerHTML=grocery.map((g,i)=>`<label class="check"><input type="checkbox" ${data.groceries.includes(i)?'checked':''} onchange="toggleGrocery(${i},this.checked)">${g}</label>`).join('');
+document.getElementById('workA').innerHTML=A.map(x=>`<div class="item">${x}</div>`).join('');document.getElementById('workB').innerHTML=B.map(x=>`<div class="item">${x}</div>`).join('');
+document.getElementById('workHistory').innerHTML=data.workouts.slice().reverse().slice(0,8).map(x=>`<div class="item">${x.date} · <b>${x.type}</b> — ${x.notes||'Completed'}</div>`).join('')||'No workouts logged yet.';
+}
+function updateBars(c,p){document.getElementById('calText').textContent=c+' / 2,200';document.getElementById('proText').textContent=p+' / 170g';document.getElementById('calBar').style.width=Math.min(100,c/2200*100)+'%';document.getElementById('proBar').style.width=Math.min(100,p/170*100)+'%'}
+function saveNutrition(){let d=new Date().toISOString().slice(0,10);data.nutrition[d]={cal:+document.getElementById('calIn').value||0,pro:+document.getElementById('proIn').value||0};save();render()}
+function toggleHabit(i,v){let d=new Date().toISOString().slice(0,10);data.habits[d]=data.habits[d]||[];data.habits[d]=v?[...new Set([...data.habits[d],i])]:data.habits[d].filter(x=>x!==i);save()}
+function addWeight(){let v=+document.getElementById('weightInput').value, d=document.getElementById('weightDate').value||new Date().toISOString().slice(0,10);if(!v||v<80||v>600){alert('Enter a valid weight in pounds.');return}data.weights.push({date:d,value:v});data.weights.sort((a,b)=>a.date.localeCompare(b.date));save();document.getElementById('weightInput').value='';render()}
+function toggleGrocery(i,v){data.groceries=v?[...new Set([...data.groceries,i])]:data.groceries.filter(x=>x!==i);save()}
+function logWorkout(){data.workouts.push({date:new Date().toISOString().slice(0,10),type:document.getElementById('workSelect').value,notes:document.getElementById('workNotes').value});document.getElementById('workNotes').value='';save();render()}
+function exportData(){let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='180-fitness-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);save();render();alert('Backup restored.')}catch{alert('That backup file could not be read.')}};r.readAsText(f)}
+document.getElementById('weightDate').value=new Date().toISOString().slice(0,10);render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>

@@ -1,0 +1,20 @@
+{
+  "name": "180 \u2014 My Fitness Journey",
+  "short_name": "180 Fitness",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d1512",
+  "theme_color": "#101a17",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
