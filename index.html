@@ -16,12 +16,13 @@ nav button{background:none;color:var(--muted);border:0;font-size:11px;padding:5p
 </style>
 </head>
 <body>
-<header><div><div class="muted">YOUR FITNESS JOURNEY</div><h1>180 <span class="green">↗</span></h1></div><span class="tag">285 → 180 lb</span></header>
+<header><div><div class="muted">YOUR FITNESS JOURNEY</div><h1>180 <span class="green">↗</span></h1><div class="muted" id="clock" style="margin-top:4px"></div></div><span class="tag">285 → 180 lb</span></header>
 <main>
 <section id="home" class="page active">
  <div class="card"><div class="row"><div><div class="muted">CURRENT WEIGHT</div><div class="metric" id="currentWeight">285 lb</div><div class="small">Goal: 180 lb</div></div><div style="text-align:right"><div class="muted">LOST SO FAR</div><div class="metric green" id="lost">0 lb</div><div class="small" id="remaining">105 lb to go</div></div></div><div class="bar" style="margin-top:14px"><i id="weightBar"></i></div><div class="small" style="margin-top:7px" id="progressText">0% of your weight-loss goal</div></div>
  <div class="grid"><div class="card"><div class="muted">CALORIE TARGET</div><div class="metric">2,200</div><div class="small">kcal / day</div></div><div class="card"><div class="muted">PROTEIN TARGET</div><div class="metric">170g</div><div class="small">per day</div></div></div>
  <div class="card"><h2>Today's nutrition</h2><div class="formrow"><div><label>Calories eaten</label><input id="calIn" type="number" min="0" placeholder="0"></div><div><label>Protein eaten (g)</label><input id="proIn" type="number" min="0" placeholder="0"></div></div><div class="row" style="margin:12px 0 6px"><span class="small">Calories</span><b id="calText">0 / 2,200</b></div><div class="bar"><i id="calBar"></i></div><div class="row" style="margin:12px 0 6px"><span class="small">Protein</span><b id="proText">0 / 170g</b></div><div class="bar"><i id="proBar"></i></div><button class="btn" style="margin-top:13px;width:100%" onclick="saveNutrition()">Save today's nutrition</button></div>
+ <div class="card"><div class="row"><h2>Pickleball this week</h2><button class="btn secondary" onclick="openPickleball()">Log session</button></div><div class="formrow" style="margin-top:10px"><div><div class="muted">CALORIES BURNED</div><div class="metric green" id="pbWeekCal">0</div><div class="small" id="pbTodayCal">0 kcal today</div></div><div><div class="muted">TIME PLAYED</div><div class="metric" id="pbWeekMin">0 min</div><div class="small" id="pbWeekCount">0 sessions</div></div></div></div>
  <div class="card"><h2>Today's habits</h2><div id="habits"></div></div>
  <div class="card"><h2>Next workout</h2><div class="row"><div><b id="nextWorkout">Full Body A</b><div class="small">45–60 minutes · Beginner progression</div></div><button class="btn secondary" onclick="show('workouts')">View</button></div></div>
 </section>
@@ -36,6 +37,7 @@ nav button{background:none;color:var(--muted);border:0;font-size:11px;padding:5p
 </section>
 <section id="workouts" class="page">
  <h2>4-week gym plan</h2><p class="muted">Three full-body strength days, two cardio days, one active recovery day and one rest day.</p>
+ <div class="card" id="pickleballCard"><h3>Log pickleball</h3><div class="formrow"><div><label for="pbMinutes">Minutes played</label><input id="pbMinutes" type="number" inputmode="numeric" min="1" placeholder="e.g. 90"></div><div><label for="pbCalories">Active calories</label><input id="pbCalories" type="number" inputmode="numeric" min="0" placeholder="e.g. 650"></div></div><label for="pbDate">Date</label><input id="pbDate" type="date"><label for="pbNotes">Notes (optional)</label><input id="pbNotes" placeholder="e.g. doubles, won 3 of 5"><p class="small">On your iPhone, open the Fitness app and tap the pickleball workout to find Active Calories from your Apple Watch.</p><button class="btn" style="width:100%" onclick="addPickleball()">Save session</button><div id="pbHistory" class="small" style="margin-top:10px"></div></div>
  <div class="card"><h3>Weekly schedule</h3><div class="item">Monday — Full Body A</div><div class="item">Tuesday — Cardio 20–25 min</div><div class="item">Wednesday — Full Body B</div><div class="item">Thursday — Active recovery / walk</div><div class="item">Friday — Full Body A</div><div class="item">Saturday — Cardio 25–35 min</div><div class="item">Sunday — Rest / meal prep</div></div>
  <div class="card"><h3>Full Body A</h3><div id="workA"></div></div><div class="card"><h3>Full Body B</h3><div id="workB"></div></div>
  <div class="card"><h3>Four-week progression</h3><div class="item">Week 1: 2 sets, learn technique; cardio 15–20 min</div><div class="item">Week 2: 2 sets; cardio 20–25 min</div><div class="item">Week 3: 2–3 sets if recovering well; cardio 25–30 min</div><div class="item">Week 4: Up to 3 sets; cardio 25–35 min</div><p class="small">Choose a weight that leaves 2–3 good reps in reserve. Stop if you feel pain, dizziness, chest discomfort or unusual shortness of breath.</p></div>
@@ -52,6 +54,7 @@ nav button{background:none;color:var(--muted);border:0;font-size:11px;padding:5p
 <script>
 const KEY='fitness180_v1';
 let data=JSON.parse(localStorage.getItem(KEY)||'{"weights":[],"nutrition":{},"habits":{},"groceries":[],"workouts":[]}');
+if(!Array.isArray(data.pickleball))data.pickleball=[];
 const meals=[
 ['Monday','Breakfast: 2 eggs, egg whites, whole-wheat toast and berries.','Lunch: grilled chicken, rice and broccoli.','Dinner: salmon, sweet potato and asparagus.','Snacks: Greek yogurt, banana and protein shake.'],
 ['Tuesday','Breakfast: Greek yogurt, oats, blueberries and protein.','Lunch: turkey rice bowl with black beans and vegetables.','Dinner: lean sirloin, potatoes and green beans.','Snacks: apple, almonds and cottage cheese.'],
@@ -68,23 +71,49 @@ function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.togg
 function render(){
 let latest=data.weights.length?data.weights[data.weights.length-1].value:285, lost=Math.max(0,285-latest), pct=Math.max(0,Math.min(100,lost/105*100));
 document.getElementById('currentWeight').textContent=latest+' lb';document.getElementById('lost').textContent=lost.toFixed(1)+' lb';document.getElementById('remaining').textContent=Math.max(0,latest-180).toFixed(1)+' lb to go';document.getElementById('weightBar').style.width=pct+'%';document.getElementById('progressText').textContent=pct.toFixed(1)+'% of your weight-loss goal';
-let today=new Date().toISOString().slice(0,10), n=data.nutrition[today]||{};document.getElementById('calIn').value=n.cal||'';document.getElementById('proIn').value=n.pro||'';updateBars(n.cal||0,n.pro||0);
+let today=localDay(), n=data.nutrition[today]||{};document.getElementById('calIn').value=n.cal||'';document.getElementById('proIn').value=n.pro||'';updateBars(n.cal||0,n.pro||0);
 let habits=['Log meals','Reach protein target','Complete planned movement','Meet step target','Drink water','Get 7–9 hours sleep'];document.getElementById('habits').innerHTML=habits.map((h,i)=>`<label class="check"><input type="checkbox" ${((data.habits[today]||[]).includes(i))?'checked':''} onchange="toggleHabit(${i},this.checked)">${h}</label>`).join('');
 document.getElementById('weightHistory').innerHTML=data.weights.slice().reverse().map(x=>`<div class="item row"><span>${x.date}</span><b>${x.value} lb</b></div>`).join('')||'No weigh-ins yet.';
 document.getElementById('mealDays').innerHTML=meals.map(m=>`<details class="card"><summary><b>${m[0]}</b></summary>${m.slice(1).map(x=>`<div class="item">${x}</div>`).join('')}</details>`).join('');
 document.getElementById('groceries').innerHTML=grocery.map((g,i)=>`<label class="check"><input type="checkbox" ${data.groceries.includes(i)?'checked':''} onchange="toggleGrocery(${i},this.checked)">${g}</label>`).join('');
 document.getElementById('workA').innerHTML=A.map(x=>`<div class="item">${x}</div>`).join('');document.getElementById('workB').innerHTML=B.map(x=>`<div class="item">${x}</div>`).join('');
 document.getElementById('workHistory').innerHTML=data.workouts.slice().reverse().slice(0,8).map(x=>`<div class="item">${x.date} · <b>${x.type}</b> — ${x.notes||'Completed'}</div>`).join('')||'No workouts logged yet.';
+renderPickleball();
 }
 function updateBars(c,p){document.getElementById('calText').textContent=c+' / 2,200';document.getElementById('proText').textContent=p+' / 170g';document.getElementById('calBar').style.width=Math.min(100,c/2200*100)+'%';document.getElementById('proBar').style.width=Math.min(100,p/170*100)+'%'}
-function saveNutrition(){let d=new Date().toISOString().slice(0,10);data.nutrition[d]={cal:+document.getElementById('calIn').value||0,pro:+document.getElementById('proIn').value||0};save();render()}
-function toggleHabit(i,v){let d=new Date().toISOString().slice(0,10);data.habits[d]=data.habits[d]||[];data.habits[d]=v?[...new Set([...data.habits[d],i])]:data.habits[d].filter(x=>x!==i);save()}
-function addWeight(){let v=+document.getElementById('weightInput').value, d=document.getElementById('weightDate').value||new Date().toISOString().slice(0,10);if(!v||v<80||v>600){alert('Enter a valid weight in pounds.');return}data.weights.push({date:d,value:v});data.weights.sort((a,b)=>a.date.localeCompare(b.date));save();document.getElementById('weightInput').value='';render()}
+function saveNutrition(){let d=localDay();data.nutrition[d]={cal:+document.getElementById('calIn').value||0,pro:+document.getElementById('proIn').value||0};save();render()}
+function toggleHabit(i,v){let d=localDay();data.habits[d]=data.habits[d]||[];data.habits[d]=v?[...new Set([...data.habits[d],i])]:data.habits[d].filter(x=>x!==i);save()}
+function addWeight(){let v=+document.getElementById('weightInput').value, d=document.getElementById('weightDate').value||localDay();if(!v||v<80||v>600){alert('Enter a valid weight in pounds.');return}data.weights.push({date:d,value:v});data.weights.sort((a,b)=>a.date.localeCompare(b.date));save();document.getElementById('weightInput').value='';render()}
 function toggleGrocery(i,v){data.groceries=v?[...new Set([...data.groceries,i])]:data.groceries.filter(x=>x!==i);save()}
-function logWorkout(){data.workouts.push({date:new Date().toISOString().slice(0,10),type:document.getElementById('workSelect').value,notes:document.getElementById('workNotes').value});document.getElementById('workNotes').value='';save();render()}
+function logWorkout(){data.workouts.push({date:localDay(),type:document.getElementById('workSelect').value,notes:document.getElementById('workNotes').value});document.getElementById('workNotes').value='';save();render()}
+function localDay(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function weekStart(){let d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return localDay(d)}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+function openPickleball(){show('workouts');document.getElementById('pickleballCard').scrollIntoView()}
+function renderPickleball(){
+let today=localDay(),start=weekStart(),week=data.pickleball.filter(x=>x.date>=start&&x.date<=today),sum=(a,k)=>a.reduce((t,x)=>t+(+x[k]||0),0);
+document.getElementById('pbWeekCal').textContent=sum(week,'calories').toLocaleString('en-US');document.getElementById('pbTodayCal').textContent=sum(week.filter(x=>x.date===today),'calories').toLocaleString('en-US')+' kcal today';
+document.getElementById('pbWeekMin').textContent=sum(week,'minutes')+' min';document.getElementById('pbWeekCount').textContent=week.length+(week.length===1?' session':' sessions');
+document.getElementById('pbHistory').innerHTML=data.pickleball.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="item row"><div>${esc(x.date)} · <b>${+x.minutes||0} min</b> · <b class="green">${x.calories==null?'no calories entered':(+x.calories||0)+' kcal'}</b>${x.notes?`<div>${esc(x.notes)}</div>`:''}</div><button class="btn secondary" onclick="deletePickleball(${i})">Delete</button></div>`).join('')||'No pickleball sessions yet.';
+}
+function addPickleball(){let g=id=>document.getElementById(id),m=+g('pbMinutes').value,raw=g('pbCalories').value,c=raw===''?null:+raw,d=g('pbDate').value||localDay();
+if(!(m>0&&m<=720)){alert('Enter the minutes you played (1 to 720).');return}
+if(c!==null&&!(c>=0&&c<=6000)){alert('Enter calories between 0 and 6,000.');return}
+if(d>localDay()){alert('The date cannot be in the future.');return}
+data.pickleball.push({date:d,minutes:Math.round(m),calories:c===null?null:Math.round(c),notes:g('pbNotes').value.trim()});data.pickleball.sort((a,b)=>a.date.localeCompare(b.date));save();
+g('pbMinutes').value=g('pbCalories').value=g('pbNotes').value='';g('pbDate').value=localDay();renderPickleball()}
+function deletePickleball(i){let x=data.pickleball[i];if(!x||!confirm('Delete the '+x.date+' pickleball session?'))return;data.pickleball.splice(i,1);save();renderPickleball()}
 function exportData(){let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='180-fitness-backup.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);save();render();alert('Backup restored.')}catch{alert('That backup file could not be read.')}};r.readAsText(f)}
-document.getElementById('weightDate').value=new Date().toISOString().slice(0,10);render();
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);if(!Array.isArray(data.pickleball))data.pickleball=[];save();render();alert('Backup restored.')}catch{alert('That backup file could not be read.')}};r.readAsText(f)}
+document.getElementById('weightDate').value=localDay();render();
+let shownDay=localDay();document.getElementById('pbDate').value=shownDay;
+// Keep the clock current, and move the app to the new day when midnight passes.
+function tick(){
+let now=new Date(),text=now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})+' · '+now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),el=document.getElementById('clock'),day=localDay(now);
+if(el.textContent!==text)el.textContent=text;
+if(day!==shownDay){['pbDate','weightDate'].forEach(id=>{let i=document.getElementById(id);if(!i.value||i.value===shownDay)i.value=day});shownDay=day;render()}
+}
+tick();setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
